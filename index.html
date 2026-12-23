@@ -499,7 +499,7 @@ const creaPuerta=osc=>{const g=new T.Group(),ta=new T.Texture(GENTE[4]);ta.aniso
  g.add(monta(0));const esp=monta(.2);esp.scale.y=-1;esp.position.y=2*UF;g.add(esp);
  /* La pared blanca solo tapa lo que hay detrás; su sombra se multiplica sobre el fondo */
  const tapa=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide});
- for(const[a,b,c,d]of[[-60,x0,UF-.6,60],[x1,60,UF-.6,60],[x0,x1,t,60]]){const m=plano(b-a,d-c,tapa);m.position.set((a+b)/2,(c+d)/2,0);m.renderOrder=-5;g.add(m)}
+ for(const[a,b,c,d]of[[-60,x0,UF-.6,60],[x1,60,UF-.6,60],[x0-1,x1+1,t,60]]){const m=plano(b-a,d-c,tapa);m.position.set((a+b)/2,(c+d)/2,0);m.renderOrder=-5;g.add(m)}
  const somb=mat(3,'#000000','#ffffff',0,{blending:T.MultiplyBlending});for(const[a,b,c,d]of[[2.35-AN/2,x0-ma,UF,UF+AL],[x1+ma,2.35+AN/2,UF,UF+AL],[x0-ma,x1+ma,t+ma,UF+AL]]){const m=new T.Mesh(fr(a,b,c,d,.004),somb);m.renderOrder=0;g.add(m)}
  /* Sala encendida al otro lado */
  const sala=plano(26,12,new T.MeshBasicMaterial({map:lienzo(512,256,(k,a,b)=>{k.fillStyle='#ff9f1c';k.fillRect(0,0,a,b);const d=k.createRadialGradient(a*.42,b*.97,0,a*.42,b*.97,b*1.02);d.addColorStop(0,'#ffe9bd');d.addColorStop(.35,'#ffd27c');d.addColorStop(.7,'#ffb640');d.addColorStop(1,'rgba(255,159,28,0)');k.fillStyle=d;k.fillRect(0,0,a,b)})}));sala.position.set(4,UF+6,-8);g.add(sala);
