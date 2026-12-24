@@ -203,7 +203,7 @@ No inventes datos, precios ni accesos. No envíes nada a nadie.</pre>
 
 <section id="piloto">
   <div class="box" style="left:5.8%;top:8%;width:62%"><p class="kick">3.<b>Pilotar</b></p><h2>La máquina hace.<br>Tú miras lo naranja.</h2></div>
-  <p class="box" data-s="1" style="left:5.8%;bottom:8%;width:36%;font-size:calc(1.6*var(--u));line-height:1.5">Al principio lo miras todo. Vas soltando a medida que acierta.</p>
+  <p class="box" data-s="1" style="left:5.8%;top:35%;width:36%;font-size:calc(1.6*var(--u));line-height:1.5">Al principio lo miras todo. Vas soltando a medida que acierta.</p>
 </section>
 
 <section id="taller">
@@ -503,8 +503,9 @@ const creaUmbral=osc=>{const g=new T.Group(),tex=i=>{const t=new T.Texture(GENTE
 mundos.umbral=creaUmbral(0);mundos.puerta=creaUmbral(1);
 
 /* Puerta del piloto, vista desde el lateral: exenta, alta y estrecha, con el hueco de luz y los tonos de la de la portada.
-   En su grupo, x va a lo ancho y z hacia quien entra; MT la gira lo justo para que desde ese ángulo se vea el hueco */
-const MA=6.36,MW=.47,MD=.72,MG=.06,MT=.66;
+   En su grupo, x va a lo ancho y z hacia quien entra. MT es el rumbo del paso: la puerta y los ríos de esferas comparten ese eje,
+   y eje(a,b) da el punto del suelo que está a hacia delante de la entrada y b hacia la cámara */
+const MA=6.36,MW=0.54,MD=0.4,MG=.06,MT=0.2,eje=(a,b)=>[a*Math.cos(MT)+b*Math.sin(MT),b*Math.cos(MT)-a*Math.sin(MT)];
 mundos.marco=(()=>{const g=new T.Group(),p=new T.Group();p.rotation.y=MT-Math.PI/2;g.add(p);
  const c4=(a,b,c,d,...k)=>p.add(cuad([a,b,c,d],k.length>1?k:[k[0],k[0],k[0],k[0]])),X=MW+MG,Y=MA+MG;
  /* Por fuera */
@@ -517,7 +518,8 @@ mundos.marco=(()=>{const g=new T.Group(),p=new T.Group();p.rotation.y=MT-Math.PI
  c4([-MW,.006,0],[MW,.006,0],[MW,.006,-MD],[-MW,.006,-MD],'#ffa62c','#ffa62c','#ffe6bd','#ffe6bd');
  c4([-MW,0,-MD],[MW,0,-MD],[MW,MA,-MD],[-MW,MA,-MD],'#fff8ea');
  const s=plano(2.9,2.1,new T.MeshBasicMaterial({map:tSom,transparent:true,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.set(.35,.01,-MD/2);p.add(s);
- const h=hombre(1,1.15,2);h.position.set(4.42,0,4.6);g.add(h);return g})();
+ /* La persona, junto a la salida, ve pasar lo naranja */
+ const h=hombre(1,1.45,2),[hx,hz]=eje(MD+0.30,1.05);h.position.set(hx,0,hz);g.add(h);return g})();
 
 /* Panel con reflejo sobre agua */
 function panel(w,h,cw,ch){const c=document.createElement('canvas');c.width=cw;c.height=ch;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const g=new T.Group(),p=plano(w,h,new T.MeshBasicMaterial({map:t}));p.position.y=h/2+.06;
@@ -610,12 +612,12 @@ const F={
    for(let i=0;i<110;i++){const a=rnd()*TAU,R=1.5+rnd()*2.2;pon(G0[0]+Math.cos(a)*.7,G0[1]+.7,Math.sin(a)*.7,ORA,.06+rnd()*.05,G0[0]+Math.cos(a)*R,G0[1],Math.sin(a)*R,.12+rnd()*.15)}return{giro:.22,gc:G0,incl:.62,rev:.7,dur:2,idle:0}}
   return fig('per',600,700,5400,7.6,x=>{x.strokeStyle='#111';x.lineWidth=66;x.beginPath();x.moveTo(165,360);x.lineTo(165,205);x.arc(300,205,135,Math.PI,TAU);x.lineTo(435,360);x.stroke();x.fillStyle='#111';x.beginPath();x.roundRect(70,320,460,345,48);x.fill();x.fillStyle='#f00';x.beginPath();x.arc(300,455,52,0,TAU);x.fill();x.fillRect(276,470,48,115)})},
  comprobar(){const t=trama('com',1700,330,5600,x=>{x.font='800 285px Syne,sans-serif';x.letterSpacing='-4px';x.textAlign='center';x.textBaseline='alphabetic';const w=x.measureText('comprobar').width,k=Math.min(1,1660/w);comW=w*k;x.translate(850,215);x.scale(k,k);x.fillStyle='#111';x.fillText('comprobar',0,0)}),k=14.7/5.1515;for(const[x,y]of t)pon(x*k-.62,y*k-.1,0,INK,t.s*k*1.42);disco(comW/660*k+.16,-.13,90,.42,ORA);return{rev:1.1,idle:.01,dur:2.2}},
- piloto(){const wx=Math.sin(MT),wz=Math.cos(MT),en=()=>(rnd()-.5)*2*(MW-.1),L=MD-.02,F=MD+.16;
-  /* Entra lo claro por el hueco; al otro lado sale hecho, en oscuro, y lo naranja va con la persona */
-  for(let i=0;i<1500;i++){const s=.12+rnd()*.15,w=en(),q=.72+rnd()*.28;pon(-17,s/2,w*7.4-1,PAP.map(v=>v*q),s,w*wx+L*wz,s/2,w*wz-L*wx,.05+rnd()*.03)}
-  for(let i=0;i<1500;i++){const s=.12+rnd()*.15,w=en();pon(w*wx+F*wz,s/2,w*wz-F*wx,INK,s,18,s/2,w*9.4-2.9,.05+rnd()*.03)}
-  for(let i=0;i<60;i++){const s=.16+rnd()*.12,w=en();pon(w*wx+F*wz,s/2,w*wz-F*wx,ORA,s,2.9+rnd()*.7,s/2,4+rnd()*1,.06+rnd()*.05)}
-  for(let i=0;i<130;i++){const q=Math.sqrt(rnd())*.9,a=rnd()*TAU,s=.19+rnd()*.11;pon(3.2+Math.cos(a)*q,s/2+(.9-q)*.45*rnd(),4.7+Math.sin(a)*q,ORA,s)}return{rev:.5,idle:0}},
+ piloto(){const en=()=>(rnd()-.5)*2*(MW-.1),va=(a,b,a2,b2,c,s,v)=>{const[x,z]=eje(a,b),[u,w]=eje(a2,b2);pon(x,s/2,z,c,s,u,s/2,w,v)},F=MD+.04;
+  /* Todo va por el eje de la puerta: entra lo claro y, al otro lado, sale hecho, en oscuro */
+  for(let i=0;i<1500;i++){const s=.12+rnd()*.15,w=en(),q=.72+rnd()*.28;va(-19,w*6.6,MD-.02,w,PAP.map(v=>v*q),s,.045+rnd()*.03)}
+  for(let i=0;i<1500;i++){const s=.12+rnd()*.15,w=en();va(F,w*.8-.12,24,w*9-1.6,INK,s,.042+rnd()*.026)}
+  /* Lo naranja sale por el mismo sitio, es menos y pasa por delante de la persona */
+  for(let i=0;i<140;i++){const s=.17+rnd()*.12,w=rnd(),[x,z]=eje(MD*.4,.12+w*.3);pon(x,s/2,z,ORA,s,15,s/2,3.6+w*1.3,.045+rnd()*.025)}return{rev:.5,idle:0}},
  taller(p){TRAMOS.forEach((t,i)=>{for(let j=0;j<t[1];j++)pon(t.x+(j/5|0)*.3,1.55-(j%5)*.5,0,i===p?ORA:i<p?INK:[.64,.73,.96],i===p?.3:.25)});return{rev:p?0:.6,idle:0,dur:p?.8:2}},
  prompt(){for(let i=0;i<220;i++){const x=(rnd()-.5)*21,y=(rnd()-.5)*12,z=-3+rnd()*4,k=15.86/(15.86-z);if(x*k>-8.4*fit&&x*k<-2.6*fit&&Math.abs(y*k)<4.7*fit)continue;pon(x,y,z,[ORA,BLU,MAU,PAP][i%4],.03+rnd()*.1)}return{idle:.35}},
  cursor(p){const bj=k=>x=>{x.translate(8,8);x.fillStyle='#111';flecha(x,k);x.globalCompositeOperation='source-atop';x.fillStyle='#f00';x.beginPath();x.arc(0,0,k*5.2,0,TAU);x.fill()};
