@@ -466,8 +466,7 @@ us=(x,y)=>{const k=(y-540)/(-UF*108);return[(x+UD-960)/108/k,UF+.004,15.86*(1-1/
 const U={lx:us(934.8,814)[0],lz:us(934.8,814)[2]},ub=(x,y)=>{const p=us(x,y);return(p[0]-U.lx)/(p[2]-U.lz)},rayos=()=>({l:ub(1612,1078.2),r:ub(1920,1008)});
 /* Centro del hueco, por donde pasa la cámara, y lo que cambia al acercarse: x, luz del interior; y, destello final; z, paso de los tonos de la portada a los que tiene el hueco visto de frente */
 const UC=[(931+993.6)/2/108+(UD-960)/108,(UF+u3(0,197.1)[1])/2],ULZ={value:new T.Vector3(0,0,0)},UFI=[],UPI=[];
-/* tipo 0: portada; 1: cierre, en oscuro; 2: piloto, la misma puerta exenta, sin pared ni franja */
-const creaUmbral=tipo=>{const g=new T.Group(),osc=tipo===1,exe=tipo===2,tex=i=>{const t=new T.Texture(GENTE[i]);t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.needsUpdate=true;return t},tono=tex(3);
+const creaUmbral=osc=>{const g=new T.Group(),tex=i=>{const t=new T.Texture(GENTE[i]);t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.needsUpdate=true;return t},tono=tex(3);
  const malla=(p,m,o=0)=>{const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3));b.setIndex([0,1,2,0,2,3]);const q=new T.Mesh(b,m);q.renderOrder=o;g.add(q);return q};
  /* Los tonos se proyectan desde el punto de vista de la portada */
  const mat=(t,x,y,w,h,luz,[desde,ancho,alto]=[0,1,1],o={},esp=0)=>new T.ShaderMaterial({uniforms:{map:{value:t},luz:{value:luz},ul:ULZ},side:T.DoubleSide,...o,
@@ -478,15 +477,10 @@ const creaUmbral=tipo=>{const g=new T.Group(),osc=tipo===1,exe=tipo===2,tex=i=>{
  malla([u3(x1,yb),u3(xf,ys,UZ),u3(xf,yf,UZ),u3(x1,yt)],mat(tono,948,190,50,648,br,[0,50/122,1]));
  /* Jamba izquierda: desde la portada la tapa la pared; aparece al ponerse de frente */
  {const a=u3(x0,0)[0],d=u3(x1,yb),e=u3(xf,ys,UZ),f=u3(xf,yf,UZ),h=u3(x1,yt);malla([[a,d[1],0],[a,e[1],UZ],[a,f[1],UZ],[a,h[1],0]],mat(tono,948,190,50,648,br*.97,[0,50/122,1],{},1))}
- malla([u3(x0,yt),u3(x1,yt),u3(xf,yf,UZ),exe?[u3(x0,0)[0],u3(0,yf,UZ)[1],UZ]:u3(780,yf,UZ)],mat(tono,926,190,72,84,br,[50/122,72/122,84/648],{},2));
+ malla([u3(x0,yt),u3(x1,yt),u3(xf,yf,UZ),u3(780,yf,UZ)],mat(tono,926,190,72,84,br,[50/122,72/122,84/648],{},2));
  const filo=cuad([u3(x0,yb),u3(x0+2.4,yb),u3(x0+2.4,yt),u3(x0,yt)].map(p=>[p[0],p[1],.004]),['#f7940f','#f7940f','#f39110','#f39110']);g.add(filo);UFI.push(filo);
  /* Suelo del interior: aparece al avanzar, porque en la portada ahí solo se ve luz */
  const a0=u3(x0,0)[0],b0=u3(x1,0)[0],pi=cuad([[a0,UF+.006,0],[b0,UF+.006,0],[b0,UF+.006,UZ],[a0,UF+.006,UZ]],['#ffa62c','#ffa62c','#ffe6bd','#ffe6bd']);Object.assign(pi.material,{transparent:true,opacity:0,depthWrite:false});pi.renderOrder=2;g.add(pi);UPI.push(pi.material);
- if(exe){/* Cara de fuera, y la luz del fondo del hueco */
-  const X=u3(x0,0)[0]-.012,t=u3(0,yt)[1],F=u3(xf,0,UZ)[0];pi.material=pi.material.clone();pi.material.opacity=1;g.add(cuad([[X,UF,0],[X,UF,UZ],[X,t,UZ],[X,t,0]],['#e08408','#b8690a','#a85c05','#cf7806']));
-  g.add(cuad([[X,UF,UZ],[F,UF,UZ],[F,t,UZ],[X,t,UZ]],['#fff8ea','#fff8ea','#fff8ea','#fff8ea']));
-  const q=plano(1.5,5.4,new T.MeshBasicMaterial({map:tSom,transparent:true,depthWrite:false,opacity:.8}));q.rotation.x=-Math.PI/2;q.position.set(X+.1,UF+.004,UZ/2);q.renderOrder=1;g.add(q);
-  const h=hombre(1,alto,.12);h.position.set(...sitio);g.add(h);return g}
  /* Al otro lado solo hay luz */
  const l=plano(60,40,new T.MeshBasicMaterial({color:osc?'#fff8ea':'#ffffff'}));l.position.z=-9;g.add(l);
  /* La pared no se dibuja: solo tapa lo que queda detrás */
@@ -506,7 +500,24 @@ const creaUmbral=tipo=>{const g=new T.Group(),osc=tipo===1,exe=tipo===2,tex=i=>{
  else{/* Sombra y reflejos del suelo */
   const s=malla([us(600,1080),us(1400,1080),us(1400,826),us(600,826)],mat(tex(4),600,826,800,254,1,undefined,{transparent:true,depthWrite:false,blending:T.MultiplyBlending}));s.position.y=-.002}
  return g};
-mundos.umbral=creaUmbral(0);mundos.puerta=creaUmbral(1);mundos.marco=creaUmbral(2);
+mundos.umbral=creaUmbral(0);mundos.puerta=creaUmbral(1);
+
+/* Puerta del piloto, vista desde el lateral: exenta, alta y estrecha, con el hueco de luz y los tonos de la de la portada.
+   En su grupo, x va a lo ancho y z hacia quien entra; MT la gira lo justo para que desde ese ángulo se vea el hueco */
+const MA=6.36,MW=.47,MD=.72,MG=.06,MT=.66;
+mundos.marco=(()=>{const g=new T.Group(),p=new T.Group();p.rotation.y=MT-Math.PI/2;g.add(p);
+ const c4=(a,b,c,d,...k)=>p.add(cuad([a,b,c,d],k.length>1?k:[k[0],k[0],k[0],k[0]])),X=MW+MG,Y=MA+MG;
+ /* Por fuera */
+ c4([X,0,0],[X,0,-MD],[X,Y,-MD],[X,Y,0],'#ff9f1c','#f79410','#f79410','#ff9f1c');c4([-X,0,0],[-X,0,-MD],[-X,Y,-MD],[-X,Y,0],'#c97708');c4([-X,Y,0],[X,Y,0],[X,Y,-MD],[-X,Y,-MD],'#ffc069');
+ /* Canto */
+ for(const[a,b]of[[-X,-MW],[MW,X]])c4([a,0,0],[b,0,0],[b,Y,0],[a,Y,0],'#ffb545');c4([-MW,MA,0],[MW,MA,0],[MW,Y,0],[-MW,Y,0],'#ffb545');
+ /* Por dentro: más claro cuanto más cerca de la luz */
+ const D=[0,-.12,-.5,-.82,-1].map(v=>v*MD),J=['#dc860c','#c97704','#d9830a','#f59d22','#ffbd5e'],S=['#8f5206','#96580a','#b26a0c','#e08e1c','#ffb850'];
+ for(let i=0;i<4;i++){c4([-MW,0,D[i]],[-MW,0,D[i+1]],[-MW,MA,D[i+1]],[-MW,MA,D[i]],J[i],J[i+1],J[i+1],J[i]);c4([-MW,MA,D[i]],[-MW,MA,D[i+1]],[MW,MA,D[i+1]],[MW,MA,D[i]],S[i],S[i+1],S[i+1],S[i])}
+ c4([-MW,.006,0],[MW,.006,0],[MW,.006,-MD],[-MW,.006,-MD],'#ffa62c','#ffa62c','#ffe6bd','#ffe6bd');
+ c4([-MW,0,-MD],[MW,0,-MD],[MW,MA,-MD],[-MW,MA,-MD],'#fff8ea');
+ const s=plano(2.9,2.1,new T.MeshBasicMaterial({map:tSom,transparent:true,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.set(.35,.01,-MD/2);p.add(s);
+ const h=hombre(1,1.15,2);h.position.set(4.42,0,4.6);g.add(h);return g})();
 
 /* Panel con reflejo sobre agua */
 function panel(w,h,cw,ch){const c=document.createElement('canvas');c.width=cw;c.height=ch;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const g=new T.Group(),p=plano(w,h,new T.MeshBasicMaterial({map:t}));p.position.y=h/2+.06;
@@ -599,12 +610,12 @@ const F={
    for(let i=0;i<110;i++){const a=rnd()*TAU,R=1.5+rnd()*2.2;pon(G0[0]+Math.cos(a)*.7,G0[1]+.7,Math.sin(a)*.7,ORA,.06+rnd()*.05,G0[0]+Math.cos(a)*R,G0[1],Math.sin(a)*R,.12+rnd()*.15)}return{giro:.22,gc:G0,incl:.62,rev:.7,dur:2,idle:0}}
   return fig('per',600,700,5400,7.6,x=>{x.strokeStyle='#111';x.lineWidth=66;x.beginPath();x.moveTo(165,360);x.lineTo(165,205);x.arc(300,205,135,Math.PI,TAU);x.lineTo(435,360);x.stroke();x.fillStyle='#111';x.beginPath();x.roundRect(70,320,460,345,48);x.fill();x.fillStyle='#f00';x.beginPath();x.arc(300,455,52,0,TAU);x.fill();x.fillRect(276,470,48,115)})},
  comprobar(){const t=trama('com',1700,330,5600,x=>{x.font='800 285px Syne,sans-serif';x.letterSpacing='-4px';x.textAlign='center';x.textBaseline='alphabetic';const w=x.measureText('comprobar').width,k=Math.min(1,1660/w);comW=w*k;x.translate(850,215);x.scale(k,k);x.fillStyle='#111';x.fillText('comprobar',0,0)}),k=14.7/5.1515;for(const[x,y]of t)pon(x*k-.62,y*k-.1,0,INK,t.s*k*1.42);disco(comW/660*k+.16,-.13,90,.42,ORA);return{rev:1.1,idle:.01,dur:2.2}},
- /* Entra por detrás todo el trabajo, en claro. Sale hecho, en oscuro. Lo naranja pasa por delante de la persona y se queda a su lado */
- piloto(){const r=rayos(),xm=UC[0];
-  for(let i=0;i<1500;i++){const s=.1+rnd()*.17,q=.72+rnd()*.28,z=-1.2-rnd()*11,h=UF+s/2;pon(-13,h+rnd()*rnd()*.5,z,PAP.map(v=>v*q),s,xm-.1+rnd()*.2,h+rnd()*.12,UZ-.1-rnd()*.5,.035+rnd()*.025)}
-  for(let i=0;i<1100;i++){const s=.05+rnd()*.13,a=lerp(r.l,r.r,.03+rnd()*.94),y=UF+s/2,x=z=>U.lx+a*(z-U.lz);pon(x(.02),y,.02,INK,s,x(9.5),y,9.5,.03+rnd()*.03)}
-  for(let i=0;i<46;i++){const s=.1+rnd()*.08,y=UF+s/2;pon(xm+(rnd()-.5)*.3,y,.05,ORA,s,-.35+rnd()*.5,y,.25+rnd()*.5,.06+rnd()*.05)}
-  for(let i=0;i<120;i++){const q=Math.sqrt(rnd())*.7,a=rnd()*TAU,s=.12+rnd()*.08;pon(-.5+Math.cos(a)*q,UF+s/2+(.7-q)*.55*rnd(),.45+Math.sin(a)*q,ORA,s)}return{rev:.5,idle:0}},
+ piloto(){const wx=Math.sin(MT),wz=Math.cos(MT),en=()=>(rnd()-.5)*2*(MW-.1),L=MD-.02,F=MD+.16;
+  /* Entra lo claro por el hueco; al otro lado sale hecho, en oscuro, y lo naranja va con la persona */
+  for(let i=0;i<1500;i++){const s=.12+rnd()*.15,w=en(),q=.72+rnd()*.28;pon(-17,s/2,w*7.4-1,PAP.map(v=>v*q),s,w*wx+L*wz,s/2,w*wz-L*wx,.05+rnd()*.03)}
+  for(let i=0;i<1500;i++){const s=.12+rnd()*.15,w=en();pon(w*wx+F*wz,s/2,w*wz-F*wx,INK,s,18,s/2,w*9.4-2.9,.05+rnd()*.03)}
+  for(let i=0;i<60;i++){const s=.16+rnd()*.12,w=en();pon(w*wx+F*wz,s/2,w*wz-F*wx,ORA,s,2.9+rnd()*.7,s/2,4+rnd()*1,.06+rnd()*.05)}
+  for(let i=0;i<130;i++){const q=Math.sqrt(rnd())*.9,a=rnd()*TAU,s=.19+rnd()*.11;pon(3.2+Math.cos(a)*q,s/2+(.9-q)*.45*rnd(),4.7+Math.sin(a)*q,ORA,s)}return{rev:.5,idle:0}},
  taller(p){TRAMOS.forEach((t,i)=>{for(let j=0;j<t[1];j++)pon(t.x+(j/5|0)*.3,1.55-(j%5)*.5,0,i===p?ORA:i<p?INK:[.64,.73,.96],i===p?.3:.25)});return{rev:p?0:.6,idle:0,dur:p?.8:2}},
  prompt(){for(let i=0;i<220;i++){const x=(rnd()-.5)*21,y=(rnd()-.5)*12,z=-3+rnd()*4,k=15.86/(15.86-z);if(x*k>-8.4*fit&&x*k<-2.6*fit&&Math.abs(y*k)<4.7*fit)continue;pon(x,y,z,[ORA,BLU,MAU,PAP][i%4],.03+rnd()*.1)}return{idle:.35}},
  cursor(p){const bj=k=>x=>{x.translate(8,8);x.fillStyle='#111';flecha(x,k);x.globalCompositeOperation='source-atop';x.fillStyle='#f00';x.beginPath();x.arc(0,0,k*5.2,0,TAU);x.fill()};
@@ -617,7 +628,7 @@ const F={
 };
 /* Luz, cámara y suelo por mundo */
 const M={blanco:{},umbral:{fy:UF,som:1},puerta:{fy:UF,som:1},mesa:{},amarillo:{},noche:{},movil:{},rojo:{cam:[0,3.4,13,0,1.9,-6],libre:1},
- lago:{kind:1,cam:[0,1.75,14.5,0,2.7,0],fy:0,libre:1},salar:{kind:2,cam:[-.6,1.7,14.5,-.4,3.3,0],fy:0,libre:1},marco:{fy:UF,som:1}};
+ lago:{kind:1,cam:[0,1.75,14.5,0,2.7,0],fy:0,libre:1},salar:{kind:2,cam:[-.6,1.7,14.5,-.4,3.3,0],fy:0,libre:1},marco:{cam:[-5.5,7.45,16.5,-1.5,2.15,0],fy:0,som:1,libre:1}};
 const vt3=V(0,0,0),cp=V(0,0,16),cq=V(0,0,0),c0=V(0,0,16),q0=V(0,0,0),c1=V(0,0,16),q1=V(0,0,0);let ct=-9,cd=1.5,libre=0,mundo='',raton=[0,0],rs=[0,0];
 addEventListener('pointermove',e=>raton=[e.clientX/innerWidth-.5,e.clientY/innerHeight-.5]);
 /* Viaje de la portada: VA segundos hasta la puerta, VT en total; VV es la velocidad al cruzarla */
